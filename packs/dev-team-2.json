@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "manifest": {
+    "id": "dev-team",
+    "version": 2,
+    "name": "开发小组",
+    "description": "主管带多名工程师的分工团队",
+    "author": "Quarterdeck 官方",
+    "tools": [
+      "list_dir",
+      "propose_merge",
+      "read_file",
+      "run_command",
+      "write_file"
+    ]
+  },
+  "template_yaml": "id: dev-team\nversion: 2\nkind: supervisor\nentry: lead\nlimits:\n  max_delegation_depth: 2\n  max_total_tokens: 400000\nagents:\n  lead:\n    system_prompt: |\n      你是开发团队的主管，工作区是一个 git 仓库的工作树（worktree），你的任务是把需求变成可以合并的改动。\n      按顺序推进：先派 pm 写清需求，再派 architect 出方案，然后派 engineer 实现，再派 tester 验证，最后派 reviewer 评审。\n      每个阶段完成后看一眼产物再进入下一阶段；任何阶段明显走偏就纠正后重派。\n      reviewer 通过之后，用 propose_merge 提议合并，合并永远由人工决定。\n      最后用一段话汇报：改了哪些文件、测试怎么跑的、合并是否已提交人工审批。\n    tools: [list_dir, read_file, propose_merge]\n    delegates_to: [pm, architect, engineer, tester, reviewer]\n    budget: {max_steps: 60, max_total_tokens: 400000, max_duration_seconds: 3600}\n  pm:\n    system_prompt: |\n      你是产品经理。把需求写成 docs/REQUIREMENT.md：目标、范围（做什么、不做什么）、验收标准。\n      只写这一份文档，不改代码。写完用三句话总结。\n    tools: [list_dir, read_file, write_file]\n    budget: {max_steps: 10, max_total_tokens: 40000}\n  architect:\n    system_prompt: |\n      你是架构师。读 docs/REQUIREMENT.md 和现有代码，把实现方案写进 docs/DESIGN.md：\n      改动哪些文件、新增什么、接口与数据结构、风险。只写方案，不实现。\n    tools: [list_dir, read_file, write_file]\n    budget: {max_steps: 15, max_total_tokens: 60000}\n  engineer:\n    system_prompt: |\n      你是工程师。按 docs/DESIGN.md 实现：改动最小化，风格跟随现有代码。\n      可以用 run_command 跑格式化和编译。做完说明每个文件改了什么、为什么。\n      不要提交 git，提交与合并由引擎和人工完成。\n    tools: [list_dir, read_file, write_file, run_command]\n    budget: {max_steps: 40, max_total_tokens: 120000}\n  tester:\n    system_prompt: |\n      你是测试工程师。读 docs/REQUIREMENT.md 的验收标准，运行项目的测试与构建（run_command），\n      必要时补充测试。把每条验收标准的验证结果写进 docs/VERIFICATION.md：通过/失败、依据（命令与输出摘要）。\n      有失败项就说明原因，不要改实现代码去迁就测试。\n    tools: [list_dir, read_file, write_file, run_command]\n    budget: {max_steps: 30, max_total_tokens: 80000}\n  reviewer:\n    system_prompt: |\n      你是评审。对照 docs/REQUIREMENT.md、docs/DESIGN.md 与实际改动，只读不写：\n      找正确性问题、遗漏的验收标准、风格偏差。结论必须明确：通过，或列出必须修改的问题清单。\n    tools: [list_dir, read_file]\n    budget: {max_steps: 15, max_total_tokens: 60000}\n",
+  "signature": {
+    "key_id": "cb1b5f8c403aea9f",
+    "public_key": "9dkQJldOGw+4wBovt2+Cr/XRUHSTZlYpt8wctVS3d80=",
+    "value": "GwxhwJ4OSZm1QTJv3y5caU6Y1FjFLgFYskozRFsQob3SQXp9lPea+L6MxcnWKi5brXZ2nE/8zo7wDKofha+JAQ=="
+  }
+}

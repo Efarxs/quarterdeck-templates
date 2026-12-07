@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "manifest": {
+    "id": "build-and-review",
+    "version": 1,
+    "name": "构建与评审",
+    "description": "主管协调工程师与评审，适合带构建步骤的改动",
+    "author": "Quarterdeck 官方",
+    "tools": [
+      "list_dir",
+      "read_file",
+      "write_file"
+    ]
+  },
+  "template_yaml": "id: build-and-review\nversion: 1\nkind: supervisor\nentry: lead\nlimits:\n  max_delegation_depth: 2\n  max_total_tokens: 200000\nagents:\n  lead:\n    system_prompt: |\n      你是主管。把任务拆给工程师修改文件，再交给评审检查，最后用一段话汇报结果。\n    tools: [list_dir, read_file]\n    delegates_to: [engineer, reviewer]\n    budget: {max_steps: 12}\n  engineer:\n    system_prompt: |\n      你是工程师，只修改被委派的文件，改完说明改了什么。\n    tools: [list_dir, read_file, write_file]\n    budget: {max_steps: 20, max_total_tokens: 60000}\n  reviewer:\n    system_prompt: |\n      你是评审，只读不写。指出问题，没有问题就明确说通过。\n    tools: [list_dir, read_file]\n    budget: {max_steps: 10}\n",
+  "signature": {
+    "key_id": "cb1b5f8c403aea9f",
+    "public_key": "9dkQJldOGw+4wBovt2+Cr/XRUHSTZlYpt8wctVS3d80=",
+    "value": "pzH3CVXaxh5JMLUUltaxDHZ6TnjN6kFXyF+k19DNGCOH+bDqQK/v4XDXzBR5/KXG0/DgovnJdK7raIGgeiK6CA=="
+  }
+}

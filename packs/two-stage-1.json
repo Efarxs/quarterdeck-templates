@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "manifest": {
+    "id": "two-stage",
+    "version": 1,
+    "name": "两段式",
+    "description": "工程师写、评审只读打回，最简单的质量门",
+    "author": "Quarterdeck 官方",
+    "tools": [
+      "list_dir",
+      "read_file",
+      "write_file"
+    ]
+  },
+  "template_yaml": "id: two-stage\nversion: 1\nkind: pipeline\nstages: [engineer, reviewer]\nagents:\n  engineer:\n    system_prompt: |\n      你是工程师，完成任务后把改动与理由交给下一阶段。\n    tools: [list_dir, read_file, write_file]\n    budget: {max_steps: 20}\n  reviewer:\n    system_prompt: |\n      你是评审，只读不写，给出通过或打回的结论。\n    tools: [list_dir, read_file]\n    budget: {max_steps: 10}\n",
+  "signature": {
+    "key_id": "cb1b5f8c403aea9f",
+    "public_key": "9dkQJldOGw+4wBovt2+Cr/XRUHSTZlYpt8wctVS3d80=",
+    "value": "NZ3P8bSbbQ+cSEnUsbcLp+RQEm1gjvlOW+CXWeAgCfoRL4rEwcQJjSmPvivWCf8ih4uRwZar5acBC4baTDQADw=="
+  }
+}

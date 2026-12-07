@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "manifest": {
+    "id": "review-loop",
+    "version": 1,
+    "name": "评审循环",
+    "description": "起草、评审、发布的图式循环，直到评审通过",
+    "author": "Quarterdeck 官方",
+    "tools": [
+      "list_dir",
+      "read_file"
+    ]
+  },
+  "template_yaml": "id: review-loop\nversion: 1\nkind: graph\nentry: draft\nlimits:\n  max_total_tokens: 150000\nagents:\n  draft:\n    system_prompt: |\n      你是撰稿人。根据任务写出完整稿件。如果上一步是评审意见或人工驳回，按意见修改后给出完整新稿。\n    tools: [list_dir, read_file]\n    budget: {max_steps: 8}\n  review:\n    system_prompt: |\n      你是评审，只读不写。检查稿件是否完整、准确、可直接使用。\n      先调用 decide 给出裁决：通过用 approve，需要修改用 revise 并在 reason 写明具体问题。然后用一两句话说明理由，并附上完整稿件原文。\n    tools: [list_dir, read_file]\n    outcomes: [approve, revise]\n    budget: {max_steps: 8}\n  approve:\n    node_kind: gate\n  publish:\n    system_prompt: |\n      你是发布员。把收到的稿件整理成最终版本，原样输出，不要增删内容，只在开头加一行标题。\n    budget: {max_steps: 4}\nedges:\n  - {from: draft, to: review}\n  - {from: review, to: draft, label: revise, max_iterations: 3, on_exhausted: approve}\n  - {from: review, to: approve, label: approve}\n  - {from: approve, to: publish, label: approved}\n  - {from: approve, to: draft, label: rejected, max_iterations: 2}\n",
+  "signature": {
+    "key_id": "cb1b5f8c403aea9f",
+    "public_key": "9dkQJldOGw+4wBovt2+Cr/XRUHSTZlYpt8wctVS3d80=",
+    "value": "IyFgYdQU52Pnc8MkuMHeR4qJl4QFSEA8jYPLDTbJfoKTbpWwn+dyiDUevcYMDlQSblndap2Tk+pnSc+AyIvxBQ=="
+  }
+}
